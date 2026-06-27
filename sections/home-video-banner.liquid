@@ -1,0 +1,113 @@
+<div class="home-video-banner home-banner custom-container color-{{ section.settings.color_scheme }} isolate gradient">
+  <div class="banner-block" id="banner-section">
+    <div class="video-wrapper">
+      {% if section.settings.video %}
+        {%- assign video = section.settings.video -%}
+        {% if video.media_type == 'external_video' %}
+          <div class="video-embed">
+            {{ video | external_video_tag }}
+          </div>
+        {% elsif video.media_type == 'video' %}
+          <video
+            autoplay
+            muted
+            playsinline
+            loop
+            preload="auto"
+            {% if video.preview_image %}
+              poster="https:{{ video.preview_image | image_url }}"
+            {% endif %}
+            style="width:100%;height:auto;"
+          >
+            {% for source in video.sources %}
+              {% if source.mime_type == 'video/mp4' %}
+                <source src="https:{{ source.url }}" type="{{ source.mime_type }}">
+              {% endif %}
+            {% endfor %}
+            Your browser does not support the video tag.
+          </video>
+        {% endif %}
+      {% endif %}
+    </div>
+    <div class="home-banner-content">
+      <div class="banner-content p-right-left">
+        {% if section.settings.heading != blank %}
+          <h1 id="banner-heading">{{ section.settings.heading }}</h1>
+        {% endif %}
+        {% if section.settings.subheading != blank %}
+          <p id="banner-subheading" class="caption-text">{{ section.settings.subheading }}</p>
+        {% endif %}
+        {% if section.settings.button_link %}
+          <button class="banner-btn-box" style="display:none;">
+            <a
+              id="banner-btn"
+              href="{{ section.settings.button_link }}"
+              class="custom-btn custom-banners-button-hover-fill"
+            >
+              {{ section.settings.button_label }}
+            </a>
+          </button>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Home Video Banner",
+  "settings": [
+    {
+      "type": "header",
+      "content": "Video"
+    },
+    {
+      "type": "video",
+      "id": "video",
+      "label": "Desktop video"
+    },
+    {
+      "type": "header",
+      "content": "Content"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "heading"
+    },
+    {
+      "type": "text",
+      "id": "subheading",
+      "label": "Subheading",
+      "default": "subheading text"
+    },
+    {
+      "type": "text",
+      "id": "button_label",
+      "label": "Button Text",
+      "default": "Shop Now"
+    },
+    {
+      "type": "url",
+      "id": "button_link",
+      "label": "Button Link"
+    },
+    {
+      "type": "header",
+      "content": "Settings"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "t:sections.all.colors.label",
+      "default": "scheme-1"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Home Video Banner"
+    }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,43 @@
+{% if product.variants.size > 1 %}
+  <div class="variant-selector">
+    <select
+      id="variant-select-{{ product.id }}"
+      class="variant-dropdown button--full-width"
+      onchange="updateVariant{{ product.id }}(this)"
+    >
+      {% for variant in product.variants %}
+        <option
+          value="{{ variant.id }}"
+          data-url="{{ variant.url }}"
+          {% if variant.id == product.selected_or_first_available_variant.id %}
+            selected
+          {% endif %}
+        >
+          {{ variant.title }}
+        </option>
+      {% endfor %}
+    </select>
+    <span class="custom-arrow">
+      {{ 'down-arrow.svg' | inline_asset_content }}
+    </span>
+  </div>
+  <script>
+    function updateVariant{{ product.id }}(select) {
+      const selectedOption = select.options[select.selectedIndex];
+      const variantUrl = selectedOption.getAttribute('data-url');
+      const link = document.getElementById('CardLink-{{ section_id }}-{{ product.id }}');
+      if (variantUrl && link) {
+        link.href = variantUrl;
+      }
+    }
+  </script>
+{% endif %}
+{% comment %}
+{% render 'variantdropdown', product: card_product, section_id: section_id %}
+<!--  -->
+{% render 'variant-dropdown', product: product, section_id: section.id %}
+<!--  -->
+{% if show_dropdown %}
+  {% render 'variant-dropdown', product: product, section_id: section.id %}
+{% endif %}
+{% endcomment %}

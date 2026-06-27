@@ -1,0 +1,147 @@
+{%- style -%}
+  .section-{{ section.id }}-padding {
+    padding-top: {{ section.settings.padding_top | times: 0.75 | round: 0 }}px;
+    padding-bottom: {{ section.settings.padding_bottom | times: 0.75 | round: 0 }}px;
+  }
+
+  @media screen and (min-width: 750px) {
+    .section-{{ section.id }}-padding {
+      padding-top: {{ section.settings.padding_top }}px;
+      padding-bottom: {{ section.settings.padding_bottom }}px;
+    }
+  }
+{%- endstyle -%}
+{% assign brew_guides = product.metafields.custom.custom_brew_guides.value %}
+{% if brew_guides %}
+  <div class="tabber-section-with-img page-width p-right-left p-top-bottom section-{{ section.id }}-padding gradient color-{{ section.settings.section_color_scheme }}">
+    <h1>{{ section.settings.heading }}</h1>
+
+    <div class="tabber-content-box d-grid">
+      <div id="brew-list" class="d-flex"></div>
+      <div class="tabber-img-box">
+        <img src="{{ section.settings.image | img_url: 'master' }}" alt="banner-image">
+      </div>
+    </div>
+
+    <h4>{{ section.settings['sub-heading'] }}</h4>
+
+    <div class="brew-tabs">
+      {% for guide in brew_guides %}
+        <button
+          class="brew-tab{% if forloop.first %} active{% endif %}"
+          data-idx="{{ forloop.index0 }}"
+        >
+          {{ guide.tab_heading }}
+        </button>
+      {% endfor %}
+    </div>
+  </div>
+{% endif %}
+
+<script>
+  var guidesData = {{ brew_guides | json }};
+  var iconMap = {
+    timer: "{{ 'icon-time.svg' | asset_url }}",
+    coffee: "{{ 'icon-coffee-amount.svg' | asset_url }}",
+    water: "{{ 'icon-water-volume.svg' | asset_url }}",
+    temperature: "{{ 'temperature.svg' | asset_url }}",
+    grind: "{{ 'icon-dots-chart.svg' | asset_url }}",
+     item: "{{ 'icon-dots-chart.svg' | asset_url }}"
+  };
+  var defaultIcon = "{{ 'icon-default.svg' | asset_url }}";
+
+  function renderList(idx) {
+    var guide = guidesData[idx];
+    if (guide && Array.isArray(guide.list_item_text) && Array.isArray(guide.icon_type)) {
+      var html = '<ul class="brew-details d-flex">';
+      for (var i = 0; i < guide.list_item_text.length; i++) {
+        var label = guide.list_item_text[i] || '';
+        var iconKey = guide.icon_type[i] || '';
+        var icon = iconMap[iconKey] || defaultIcon;
+        var parts = label.split('/');
+        html += '<li class="d-flex align-center">' +
+                  '<div class="stat-icon-img">' +
+                    '<img src="' + icon + '" width="28" height="28" alt="">' +
+                  '</div>' +
+                  '<h3 class="custom-subtitle">' +
+                    '<span class="stat-strong">' + parts[0].trim() + ' /</span>' +
+                    (parts[1] ? '<span class="stat-light"> ' + parts[1].trim() + '</span>' : '') +
+                  '</h3>' +
+                '</li>';
+      }
+      html += '</ul>';
+      document.getElementById('brew-list').innerHTML = html;
+    } else {
+      document.getElementById('brew-list').innerHTML = "<div>No data found.</div>";
+    }
+  }
+
+
+  if(guidesData) renderList(0);
+  document.querySelectorAll('.brew-tab').forEach(function(tab) {
+    tab.addEventListener('click', function() {
+      document.querySelectorAll('.brew-tab').forEach(function(t) {
+        t.classList.remove('active');
+      });
+      this.classList.add('active');
+      var idx = parseInt(this.getAttribute('data-idx'));
+      renderList(idx);
+    });
+  });
+</script>
+
+{% schema %}
+{
+  "name": "Custom Brew Guide",
+  "tag": "section",
+  "class": "section-brew-guide",
+  "settings": [
+    {
+      "type": "richtext",
+      "id": "heading",
+      "label": "Heading"
+    },
+    {
+      "type": "text",
+      "id": "sub-heading",
+      "label": "Subheading"
+    },
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "image"
+    },
+    {
+      "type": "color_scheme",
+      "id": "section_color_scheme",
+      "label": "t:sections.all.colors.label",
+      "default": "scheme-1"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "t:sections.all.padding.padding_top",
+      "default": 36
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "t:sections.all.padding.padding_bottom",
+      "default": 36
+    }
+  ],
+  "presets": [
+    {
+      "name": "Custom Brew Guide"
+    }
+  ]
+}
+{% endschema %}

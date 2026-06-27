@@ -1,0 +1,203 @@
+{% comment %}
+  Renders a megamenu for the header.
+
+  Usage:
+  {% render 'header-mega-menu' %}
+{% endcomment %}
+<style>
+    .mega-menu {
+    position: relative;
+  }
+  .mega-menu__content {
+  width: 100vw;
+    left:20px;
+    top:95%;
+  }
+
+  /* Show on open */
+  .mega-menu[open] > .mega-menu__content {
+    display: block;
+  }
+    /* Default: Grid layout */
+    .sub_child {
+      display: grid;
+    }
+
+    /* When grandchild is present, make subchild flex */
+    .child > .sub_child.sub_child--with-grand_child {
+      display: flex;
+      align-items: flex-start;
+
+    }
+
+    /* When no grandchild*/
+    .child > .sub_child .sub_child--no-grand_child {
+      display: block;
+    }
+
+    /* grandchild layout */
+    .sub_child  > li > .grandchild {
+      display: grid;
+    }
+      .child > .sub_child.sub_child--with-grand_child {
+         .mega-menu__link--level-2{
+      text-decoration:underline !important;
+      text-decoration-thickness: 1px !important;
+    text-underline-offset: 2px;
+    }
+      }
+</style>
+<nav class="header__inline-menu">
+  <ul class="list-menu list-menu--inline" role="list">
+    {%- for link in section.settings.menu.links -%}
+      <li>
+        {%- if link.links != blank -%}
+          <header-menu>
+            <details id="Details-HeaderMenu-{{ forloop.index }}" class="mega-menu">
+              <summary
+                id="HeaderMenu-{{ link.handle }}"
+                class="header__menu-item list-menu__item link focus-inset"
+                data-link="{{ link.url }}"
+              >
+                <span
+                  {%- if link.child_active %}
+                    class="header__active-menu-item"
+                  {% endif %}
+                >
+                  {{- link.title | escape -}}
+                </span>
+                {{- 'icon-caret.svg' | inline_asset_content -}}
+              </summary>
+
+              {% assign has_grandchild = false %}
+              {%- for childlink in link.links -%}
+                {%- if childlink.links != blank -%}
+                  {% assign has_grandchild = true %}
+                {%- endif -%}
+              {%- endfor -%}
+
+              <div
+                id="MegaMenu-Content-{{ forloop.index }}"
+                class="child mega-menu__content color-{{ section.settings.mega_color_scheme }} gradient motion-reduce global-settings-popup"
+                tabindex="-1"
+              >
+                <ul
+                  class="
+                    mega-menu__list sub_child
+                    {% if has_grandchild %} sub_child--with-grand_child{% else %} sub_child--no-grand_child{% endif %}
+                    {% if link.levels == 1 %} mega-menu__list--condensed{% endif %}
+                    color-{{ section.settings.mega_menu_color_scheme }} gradient
+                  "
+                  role="list"
+                >
+                  {%- for childlink in link.links -%}
+                    {% if childlink.title != 'All Products' %}
+                      <li>
+                        <a
+                          id="HeaderMenu-{{ link.handle }}-{{ childlink.handle }}"
+                          href="{{ childlink.url }}"
+                          class="mega-menu__link mega-menu__link--level-2 link{% if childlink.current %} mega-menu__link--active{% endif %}"
+                          {% if childlink.current %}
+                            aria-current="page"
+                          {% endif %}
+                        >
+                          {{ childlink.title | escape }}
+                          {%- if childlink.links == blank -%}
+                            {%- assign usp = childlink.object.metafields.custom.usp -%}
+                            {%- if usp != blank -%}
+                              <span class="usp-label">{{ usp | escape }}</span>
+                            {%- endif -%}
+                          {%- endif -%}
+                        </a>
+
+                        {%- if childlink.links != blank -%}
+                          <ul class="list-unstyled grandchild" role="list">
+                            {%- for grandchildlink in childlink.links -%}
+                              <li>
+                                <a
+                                  id="HeaderMenu-{{ link.handle }}-{{ childlink.handle }}-{{ grandchildlink.handle }}"
+                                  href="{{ grandchildlink.url }}"
+                                  class="mega-menu__link link{% if grandchildlink.current %} mega-menu__link--active{% endif %}"
+                                  {% if grandchildlink.current %}
+                                    aria-current="page"
+                                  {% endif %}
+                                >
+                                  {{ grandchildlink.title | escape }}
+                                  {%- assign usp = grandchildlink.object.metafields.custom.usp -%}
+                                  {%- if usp != blank -%}
+                                    <span class="usp-label">{{ usp | escape }}</span>
+                                  {%- endif -%}
+                                </a>
+                              </li>
+                            {%- endfor -%}
+                          </ul>
+                        {%- endif -%}
+                      </li>
+                    {% endif %}
+                  {%- endfor -%}
+                </ul>
+              </div>
+            </details>
+          </header-menu>
+        {%- else -%}
+          <a
+            id="HeaderMenu-{{ link.handle }}"
+            href="{{ link.url }}"
+            class="header__menu-item list-menu__item link link--text focus-inset"
+            {% if link.current %}
+              aria-current="page"
+            {% endif %}
+          >
+            <span class="menu-cta{% if link.current %} header__active-menu-item{% endif %}">
+              {{- link.title | escape -}}
+            </span>
+          </a>
+        {%- endif -%}
+      </li>
+    {%- endfor -%}
+  </ul>
+</nav>
+<script>
+  document.querySelectorAll('.mega-menu').forEach((menu) => {
+    const summary = menu.querySelector('summary');
+    const content = menu.querySelector('.mega-menu__content');
+    let timeout;
+
+    // Keep menu open while hovering on summary or content
+    function openMenu() {
+      clearTimeout(timeout);
+      menu.setAttribute('open', true);
+    }
+
+    function closeMenu() {
+      timeout = setTimeout(() => {
+        menu.removeAttribute('open');
+      }, 150); // small delay to allow moving between summary and content
+    }
+
+    // Open on hover
+    summary.addEventListener('mouseenter', openMenu);
+    content.addEventListener('mouseenter', openMenu);
+
+    // Close when mouse leaves
+    summary.addEventListener('mouseleave', closeMenu);
+    content.addEventListener('mouseleave', closeMenu);
+
+    // Prevent native toggle on click
+    summary.addEventListener('click', (e) => e.preventDefault());
+  });
+  document.addEventListener('DOMContentLoaded', function () {
+    document.querySelectorAll('summary[data-link]').forEach(function (summary) {
+      summary.addEventListener('click', function (e) {
+        // If it's a dropdown, allow default toggle behavior for caret click
+        const isCaretClick = e.target.closest('svg, path, use'); // Icon click
+        if (!isCaretClick) {
+          const link = summary.getAttribute('data-link');
+          if (link) {
+            window.location.href = link;
+          }
+        }
+      });
+    });
+  });
+</script>

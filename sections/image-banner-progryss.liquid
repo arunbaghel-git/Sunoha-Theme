@@ -1,0 +1,196 @@
+{{ 'section-image-banner.css' | asset_url | stylesheet_tag }}
+{%- style -%}
+  #Banner-{{ section.id }}::after {
+    opacity: {{ section.settings.image_overlay_opacity | divided_by: 100.0 }};
+  }
+
+    @media screen and (max-width: 749px) {
+       .banner_2{
+         display: block;
+       }
+      .banner_1{
+          display: none;
+      }
+    }
+  @media screen and (min-width: 1400px) {
+    .banner__box {
+        max-width: 75rem;
+    }
+}
+    @media screen and (min-width: 750px) {
+      .banner{
+        height:480px;
+      }
+      .banner_1{
+          display: block;
+      }
+      .banner_2{
+          display: none;
+      }
+      }
+{%- endstyle -%}
+
+<div
+  id="Banner-{{ section.id }}"
+  class="banner custom-container {% if settings.animations_reveal_on_scroll %} scroll-trigger animate--fade-in{% endif %}"
+>
+  {%- if section.settings.image != blank -%}
+    <div class="banner__media media banner_1{% if section.settings.image == blank%} placeholder{% endif %}{% if settings.animations_reveal_on_scroll %} scroll-trigger animate--fade-in{% endif %}">
+      {{
+        section.settings.image
+        | image_url: width: 3840
+        | image_tag: width: section.settings.image.width, class: image_class, fetchpriority: fetch_priority
+      }}
+    </div>
+  {%- endif -%}
+  {%- if section.settings.image_2 != blank -%}
+    <div class="banner__media media banner_2{% if section.settings.image_2 == blank %} placeholder{% endif %}{% if section.settings.image_2 != blank %}{% endif %}{% if settings.animations_reveal_on_scroll %} scroll-trigger animate--fade-in{% endif %}">
+      {{
+        section.settings.image_2
+        | image_url: width: 3840
+        | image_tag: width: section.settings.image_2.width, class: image_class, fetchpriority: fetch_priority
+      }}
+    </div>
+  {%- endif -%}
+  <div class="custom-container p-right-left banner__content page-width{% if settings.animations_reveal_on_scroll %} scroll-trigger animate--slide-in{% endif %} {% if section.settings.Content_alignment == 'center' %}text-center{% else %}text-left{% endif %}">
+    <div class="banner__box content-container content-container--full-width-mobile">
+      {%- for block in section.blocks -%}
+        {%- case block.type -%}
+          {%- when 'heading' -%}
+            <h2
+              class="banner__heading inline-richtext head-title"
+            >
+              {{ block.settings.heading }}
+            </h2>
+          {%- when 'text' -%}
+            <div class="banner__text rte {{ block.settings.text_style }}" {{ block.shopify_attributes }}>
+              <p>{{ block.settings.text }}</p>
+            </div>
+          {%- when 'button' -%}
+            {%- if block.settings.button_label != blank -%}
+            <div
+              class="banner__buttons"
+            >
+              <a
+                role="link"
+                aria-disabled="true"
+                href="{{ block.settings.button_link }}"
+                class="custom-btn custom-banners-button-hover-fill"
+              >
+                {{- block.settings.button_label }}
+              </a>
+            </div> {%- endif -%}
+        {%- endcase -%}
+      {%- endfor -%}
+    </div>
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "image banner progryss",
+  "tag": "section",
+  "class": "section",
+  "disabled_on": {
+    "groups": ["header", "footer"]
+  },
+  "settings": [
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "desktop-image"
+    },
+    {
+      "type": "image_picker",
+      "id": "image_2",
+      "label": "mobile image"
+    },
+        {
+  "type": "select",
+  "id": "Content_alignment",
+  "label": "Content alignment",
+  "default": "left",
+  "options": [
+    {
+      "value": "left",
+      "label": "Left"
+    },
+    {
+      "value": "center",
+      "label": "Center"
+    }
+  ]
+},
+    {
+      "type": "range",
+      "id": "image_overlay_opacity",
+      "min": 0,
+      "max": 100,
+      "step": 10,
+      "unit": "%",
+      "label": "t:sections.image-banner.settings.image_overlay_opacity.label",
+      "default": 0
+    },
+  ],
+  "blocks": [
+    {
+      "type": "heading",
+      "name": "t:sections.image-banner.blocks.heading.name",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "inline_richtext",
+          "id": "heading",
+          "default": "t:sections.image-banner.blocks.heading.settings.heading.default",
+          "label": "t:sections.image-banner.blocks.heading.settings.heading.label"
+        },
+      ]
+    },
+    {
+      "type": "text",
+      "name": "t:sections.image-banner.blocks.text.name",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "inline_richtext",
+          "id": "text",
+          "default": "t:sections.image-banner.blocks.text.settings.text.default",
+          "label": "t:sections.image-banner.blocks.text.settings.text.label"
+        },
+      ]
+    },
+    {
+      "type": "button",
+      "name": "Button",
+      "settings": [
+        {
+          "type": "text",
+          "id": "button_label",
+          "label": "Button text",
+        },
+        {
+          "type": "url",
+          "id": "button_link",
+          "label": "Button link"
+        },
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "image banner progryss",
+      "blocks": [
+        {
+          "type": "heading"
+        },
+        {
+          "type": "text"
+        },
+        {
+          "type": "button"
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

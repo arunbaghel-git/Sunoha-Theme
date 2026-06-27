@@ -1,0 +1,92 @@
+<div class="breadcrumbs">
+  <div class="custom-container p-right-left d-flex align-center">
+    {% unless template == 'index' %}
+      <nav role="navigation" aria-label="breadcrumbs">
+        <a href="{{ routes.root_url }}" title="Home">
+          {{ 'general.breadcrumbs.home' | t }}
+        </a>
+        <span aria-hidden="true">
+          {% unless iconBreadcrumbs == '—' %}{{ iconBreadcrumbs }}{% endunless %}
+        </span>
+
+        {% if template contains 'page' %}
+          <span>{{ page.title | escape }}</span>
+
+        {% elsif template contains 'product' %}
+          {% assign product_collection = collection %}
+          {% if product_collection == null and product.collections.size > 0 %}
+            {% assign product_collection = product.collections.first %}
+          {% endif %}
+
+          {% if product_collection %}
+            <a href="{{ product_collection.url }}" title="{{ product_collection.title }}">
+              {{ product_collection.title | escape }}
+            </a>
+            <span aria-hidden="true">
+              {% unless iconBreadcrumbs == '—' %}{{ iconBreadcrumbs }}{% endunless %}
+            </span>
+          {% endif %}
+          <span>{{ product.title | escape }}</span>
+
+        {% elsif template contains 'cart' %}
+          <span>Your cart</span>
+
+        {% elsif template contains 'collection' and collection.handle %}
+          {% if current_tags %}
+            <a href="{{ collection.url }}" title="{{ collection.title }}">
+              {{ collection.title | escape }}
+            </a>
+            <span aria-hidden="true">
+              {% unless iconBreadcrumbs == '—' %}{{ iconBreadcrumbs }}{% endunless %}
+            </span>
+            <span>{{ current_tags | join: ' + ' }}</span>
+          {% else %}
+            <span>{{ collection.title | escape }}</span>
+          {% endif %}
+
+        {% elsif template == 'blog' %}
+          <a href="{{ blog.url }}" title="{{ blog.title }}">
+            {{ blog.title | escape }}
+          </a>
+          <span id="breadcrumb-tags"></span>
+
+        {% elsif template == 'article' %}
+          <a href="{{ blog.url }}" title="{{ blog.title }}">
+            {{ blog.title | escape }}
+          </a>
+          <span aria-hidden="true">
+            {% unless iconBreadcrumbs == '—' %}{{ iconBreadcrumbs }}{% endunless %}
+          </span>
+          <span>{{ article.title | escape }}</span>
+
+        {% else %}
+          <span>{{ page_title | escape }}</span>
+        {% endif %}
+      </nav>
+    {% endunless %}
+  </div>
+</div>
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    const path = window.location.pathname;
+    const tagMatch = path.match(/\/tagged\/([^\/]+)/);
+    const tagContainer = document.getElementById('breadcrumb-tags');
+
+    if (!tagContainer || !tagMatch) return;
+
+    const tags = decodeURIComponent(tagMatch[1]).split('+');
+    const formattedTags = tags.map((tag) => {
+      let label = tag.replace(/-/g, ' ');
+      label = label.replace(/\b\w/g, (c) => c.toUpperCase()); // capitalize each word
+
+      if (tag.startsWith('type-')) {
+        return `Type: ${label.replace(/^Type /i, '')}`;
+      } else if (tag.startsWith('occasion-')) {
+        return `Occasion: ${label.replace(/^Occasion /i, '')}`;
+      } else {
+        return label;
+      }
+    });
+    tagContainer.innerHTML = formattedTags.join(' + ');
+  });
+</script>

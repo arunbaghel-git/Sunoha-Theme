@@ -1,0 +1,104 @@
+<div class="filter-container">
+  <!-- Type Select -->
+  <div class="select">
+    <select class="type-tags select__select" id="typeSelect">
+      <option value="">Type</option>
+      {% for tag in blog.all_tags %}
+        {% if tag contains 'Type:' %}
+          {% assign label = tag | remove: 'Type:' | strip %}
+          <option value="{{ tag | handleize }}">{{ label }}</option>
+        {% endif %}
+      {% endfor %}
+    </select>
+    <span class="svg-wrapper">{{ 'icon-caret.svg' | inline_asset_content }}</span>
+  </div>
+
+  <!-- Occasion Select -->
+  <div class="select">
+    <select class="occasion-tags select__select" id="occasionSelect">
+      <option value="">Occasion</option>
+      {% for tag in blog.all_tags %}
+        {% if tag contains 'Occasion:' %}
+          {% assign label = tag | remove: 'Occasion:' | strip %}
+          <option value="{{ tag | handleize }}">{{ label }}</option>
+        {% endif %}
+      {% endfor %}
+    </select>
+    <span class="svg-wrapper">{{ 'icon-caret.svg' | inline_asset_content }}</span>
+  </div>
+
+  <button type="button" id="resetFilters" class="custom-btn custom-button-hover-fill">Reset</button>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  const blogHandle = '{{ blog.handle }}';
+
+  function getCurrentTags() {
+    const path = window.location.pathname;
+    const match = path.match(/\/blogs\/[^\/]+\/tagged\/([^\/]+)/);
+    if (!match) return [];
+    return decodeURIComponent(match[1]).split('+');
+  }
+
+  function buildUrlFromTags(tags) {
+    if (tags.length === 0) {
+      return `/blogs/${blogHandle}`;
+    }
+    return `/blogs/${blogHandle}/tagged/${tags.map(encodeURIComponent).join('+')}`;
+  }
+
+  // === Handle Occasion Filter ===
+  const occasionSelect = document.getElementById('occasionSelect');
+  if (occasionSelect) {
+    occasionSelect.addEventListener('change', function () {
+      const selectedTag = this.value;
+      let tags = getCurrentTags().filter(tag => !tag.startsWith('occasion-'));
+
+      if (selectedTag) {
+        tags.push(selectedTag);
+      }
+
+      window.location.href = buildUrlFromTags(tags);
+    });
+
+    // Preselect occasion tag
+    const currentTags = getCurrentTags();
+    currentTags.forEach(tag => {
+      const option = occasionSelect.querySelector(`option[value="${tag}"]`);
+      if (option) option.selected = true;
+    });
+  }
+
+  // === Handle Type Filter ===
+  const typeSelect = document.getElementById('typeSelect');
+  if (typeSelect) {
+    typeSelect.addEventListener('change', function () {
+      const selectedTag = this.value;
+      let tags = getCurrentTags().filter(tag => !tag.startsWith('type-'));
+
+      if (selectedTag) {
+        tags.push(selectedTag);
+      }
+
+      window.location.href = buildUrlFromTags(tags);
+    });
+
+    // Preselect type tag
+    const currentTags = getCurrentTags();
+    currentTags.forEach(tag => {
+      const option = typeSelect.querySelector(`option[value="${tag}"]`);
+      if (option) option.selected = true;
+    });
+  }
+
+  // === Handle Reset Button ===
+  const resetBtn = document.getElementById('resetFilters');
+  if (resetBtn) {
+    resetBtn.addEventListener('click', function () {
+      window.location.href = `/blogs/${blogHandle}`;
+    });
+  }
+});
+</script>
+
